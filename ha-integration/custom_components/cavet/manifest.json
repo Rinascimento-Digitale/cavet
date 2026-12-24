@@ -1,0 +1,12 @@
+{
+  "domain": "cavet",
+  "name": "Limen Cavet",
+  "codeowners": ["@Rinascimento-Digitale"],
+  "config_flow": true,
+  "documentation": "https://github.com/Rinascimento-Digitale/cavet",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Rinascimento-Digitale/cavet/issues",
+  "requirements": ["aiohttp>=3.9.0"],
+  "version": "0.1.0",
+  "zeroconf": ["_cavet._tcp.local."]
+}

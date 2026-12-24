@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Limen Cavet Cloud</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #111317; color: #f3f4f6; }
+    main { max-width: 600px; margin: 0 auto; }
+    .card { background: #1c2028; border: 1px solid #2b313d; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+    .row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+    button { border: 0; border-radius: 10px; padding: 0.75rem 1.05rem; font-weight: 600; cursor: pointer; }
+    .disarm { background: #10b981; color: #052e16; flex: 1; }
+    .arm { background: #3b82f6; color: #eff6ff; flex: 1; }
+    .danger { background: #ef4444; color: #fff; }
+    .secondary { background: #2d3544; color: #f3f4f6; }
+    .badge { display: inline-block; font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; background: #2d3544; margin-left: 0.35rem; }
+    .alert { background: #ef4444; color: #fff; }
+    .zones { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.9rem; }
+    .zone { padding: 0.5rem; border-radius: 8px; background: #141820; border: 1px solid #2b313d; font-size: 0.85rem; }
+    .zone.open { border-color: #f59e0b; color: #fde68a; }
+    .zone.bypassed { opacity: 0.55; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Limen Cavet</h1>
+    <p>Open-source wired alarm panel retrofit bridge</p>
+    <div id="devices">Loading alarm panels...</div>
+  </main>
+  <script>
+    async function cmd(id, payload) {
+      await fetch(`/api/devices/${encodeURIComponent(id)}/command`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      await refresh();
+    }
+    async function refresh() {
+      const res = await fetch('/api/devices');
+      const list = await res.json();
+      const root = document.getElementById('devices');
+      if (!list.length) {
+        root.innerHTML = '<div class="card">No Cavet boards connected yet.</div>';
+        return;
+      }
+      root.innerHTML = list.map(d => `
+        <div class="card">
+          <div>
+            <strong>${d.device_id}</strong>
+            <span class="badge ${d.status === 'triggered' ? 'alert' : ''}">${(d.status || 'disarmed').toUpperCase()}</span>
+            ${d.siren_active ? '<span class="badge alert">SIREN ON</span>' : ''}
+            ${d.tamper ? '<span class="badge alert">TAMPER</span>' : ''}
+          </div>
+          <div class="zones">
+            ${(d.zones || []).map(z => `
+              <div class="zone ${z.triggered ? 'open' : ''} ${z.bypassed ? 'bypassed' : ''}">
+                <strong>Z${z.id}</strong> ${z.name}<br>
+                ${z.triggered ? 'OPEN' : 'OK'}${z.bypassed ? ' (Bypass)' : ''}
+              </div>
+            `).join('')}
+          </div>
+          <div class="row">
+            <button class="disarm" onclick='cmd("${d.device_id}", {action:"disarm"})'>Disarm</button>
+            <button class="arm" onclick='cmd("${d.device_id}", {action:"arm_home"})'>Arm Home</button>
+            <button class="arm" onclick='cmd("${d.device_id}", {action:"arm_away"})'>Arm Away</button>
+            <button class="secondary" onclick='cmd("${d.device_id}", {aux:${!d.aux_active}})'>Aux ${d.aux_active ? 'Off' : 'On'}</button>
+            <button class="danger" onclick='cmd("${d.device_id}", {siren:${!d.siren_active}})'>Siren ${d.siren_active ? 'Off' : 'Test'}</button>
+          </div>
+        </div>`).join('');
+    }
+    refresh();
+    setInterval(refresh, 3000);
+  </script>
+</body>
+</html>

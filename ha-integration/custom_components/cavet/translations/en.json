@@ -1,0 +1,28 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Limen Cavet",
+        "description": "Enter the local IP address and Bearer token of your Cavet alarm retrofit board.",
+        "data": {
+          "host": "Host / IP address",
+          "token": "API Bearer token",
+          "port": "Port"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Discovered Limen Cavet ({name})",
+        "description": "Enter the API Bearer token configured on {name} to complete setup.",
+        "data": {
+          "token": "API Bearer token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect or authenticate with the Cavet board."
+    },
+    "abort": {
+      "already_configured": "This Cavet board is already configured."
+    }
+  }
+}

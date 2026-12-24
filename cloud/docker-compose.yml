@@ -1,0 +1,8 @@
+services:
+  cavet-cloud:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      CAVET_TOKEN: "${CAVET_TOKEN:-change-me-in-production}"
